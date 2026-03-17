@@ -90,10 +90,9 @@ describe('session-runner observability', () => {
     const src = fs.readFileSync(
       path.resolve(__dirname, 'session-runner.ts'), 'utf-8'
     );
-    // Count non-fatal comments — should be present for each new I/O path
-    const nonFatalCount = (src.match(/\/\* non-fatal \*\//g) || []).length;
-    // Original had 2 (promptFile unlink + failure transcript), we added 4 more
-    // (runDir creation, progress.log, heartbeat, NDJSON append)
+    // Count logNonFatal calls — should be present for each non-fatal I/O path
+    const nonFatalCount = (src.match(/logNonFatal\(/g) || []).length;
+    // runDir creation, progress.log, heartbeat, NDJSON append, promptFile unlink, failure transcript
     expect(nonFatalCount).toBeGreaterThanOrEqual(6);
   });
 });
