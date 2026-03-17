@@ -8,6 +8,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
+import { isValidEvalResult } from '../test/helpers/eval-store';
 
 const EVAL_DIR = path.join(os.homedir(), '.gstack-dev', 'evals');
 
@@ -55,6 +56,7 @@ const runs: RunSummary[] = [];
 for (const file of files) {
   try {
     const data = JSON.parse(fs.readFileSync(path.join(EVAL_DIR, file), 'utf-8'));
+    if (!isValidEvalResult(data)) continue;
     if (filterBranch && data.branch !== filterBranch) continue;
     if (filterTier && data.tier !== filterTier) continue;
     const totalTurns = (data.tests || []).reduce((s: number, t: any) => s + (t.turns_used || 0), 0);

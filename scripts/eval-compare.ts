@@ -15,6 +15,7 @@ import {
   findPreviousRun,
   compareEvalResults,
   formatComparison,
+  isValidEvalResult,
 } from '../test/helpers/eval-store';
 import type { EvalResult } from '../test/helpers/eval-store';
 
@@ -27,7 +28,12 @@ function loadResult(filepath: string): EvalResult {
     console.error(`File not found: ${resolved}`);
     process.exit(1);
   }
-  return JSON.parse(fs.readFileSync(resolved, 'utf-8'));
+  const data = JSON.parse(fs.readFileSync(resolved, 'utf-8'));
+  if (!isValidEvalResult(data)) {
+    console.error(`Malformed eval file: ${resolved}`);
+    process.exit(1);
+  }
+  return data;
 }
 
 const args = process.argv.slice(2);

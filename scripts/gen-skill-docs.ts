@@ -210,10 +210,11 @@ function generateQAMethodology(): string {
 
 This is the **primary mode** for developers verifying their work. When the user says \`/qa\` without a URL and the repo is on a feature branch, automatically:
 
-1. **Analyze the branch diff** to understand what changed:
+1. **Analyze the branch diff** to understand what changed. Use the base branch detected in Step 0 (or detect it now):
    \`\`\`bash
-   git diff main...HEAD --name-only
-   git log main..HEAD --oneline
+   _BASE=$(gh pr view --json baseRefName -q .baseRefName 2>/dev/null || gh repo view --json defaultBranchRef -q .defaultBranchRef.name 2>/dev/null || echo main)
+   git diff "$_BASE"...HEAD --name-only
+   git log "$_BASE"..HEAD --oneline
    \`\`\`
 
 2. **Identify affected pages/routes** from the changed files:

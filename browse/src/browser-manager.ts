@@ -15,7 +15,7 @@
  *   restores state. Falls back to clean slate on any failure.
  */
 
-import { chromium, type Browser, type BrowserContext, type Page, type Locator } from 'playwright';
+import { chromium, type Browser, type BrowserContext, type BrowserContextOptions, type Page, type Locator } from 'playwright';
 import { addConsoleEntry, addNetworkEntry, addDialogEntry, networkBuffer, type DialogEntry } from './buffers';
 
 export interface RefEntry {
@@ -35,6 +35,9 @@ export class BrowserManager {
 
   /** Server port — set after server starts, used by cookie-import-browser command */
   public serverPort: number = 0;
+
+  /** Cookie picker auth token — set after server starts */
+  public pickerToken: string = '';
 
   // ─── Ref Map (snapshot → @e1, @e2, @c1, @c2, ...) ────────
   private refMap: Map<string, RefEntry> = new Map();
@@ -57,7 +60,7 @@ export class BrowserManager {
       process.exit(1);
     });
 
-    const contextOptions: any = {
+    const contextOptions: BrowserContextOptions = {
       viewport: { width: 1280, height: 720 },
     };
     if (this.customUserAgent) {
@@ -273,7 +276,7 @@ export class BrowserManager {
     try {
       // 1. Save state from current context
       const savedCookies = await this.context.cookies();
-      const savedPages: Array<{ url: string; isActive: boolean; storage: any }> = [];
+      const savedPages: Array<{ url: string; isActive: boolean; storage: Record<string, Record<string, string>> | null }> = [];
 
       for (const [id, page] of this.pages) {
         const url = page.url();
@@ -331,7 +334,7 @@ export class BrowserManager {
         // 6. Restore storage
         if (saved.storage) {
           try {
-            await page.evaluate((s: any) => {
+            await page.evaluate((s: Record<string, Record<string, string>>) => {
               if (s.localStorage) {
                 for (const [k, v] of Object.entries(s.localStorage)) {
                   localStorage.setItem(k, v as string);

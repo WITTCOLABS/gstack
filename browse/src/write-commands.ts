@@ -199,8 +199,18 @@ export async function handleWriteCommand(
       const [selector, ...filePaths] = args;
       if (!selector || filePaths.length === 0) throw new Error('Usage: browse upload <selector> <file1> [file2...]');
 
-      // Validate all files exist before upload
+      // Path validation + existence check before upload
+      const safeDirs = ['/tmp', process.cwd()];
       for (const fp of filePaths) {
+        if (path.normalize(fp).includes('..')) {
+          throw new Error('Path traversal sequences (..) are not allowed in upload paths');
+        }
+        if (path.isAbsolute(fp)) {
+          const resolved = path.resolve(fp);
+          if (!safeDirs.some(dir => resolved === dir || resolved.startsWith(dir + '/'))) {
+            throw new Error(`Upload path must be within: ${safeDirs.join(', ')}`);
+          }
+        }
         if (!fs.existsSync(fp)) throw new Error(`File not found: ${fp}`);
       }
 
@@ -296,7 +306,7 @@ export async function handleWriteCommand(
         throw new Error('No Chromium browsers found. Supported: Comet, Chrome, Arc, Brave, Edge');
       }
 
-      const pickerUrl = `http://127.0.0.1:${port}/cookie-picker`;
+      const pickerUrl = `http://127.0.0.1:${port}/cookie-picker?token=${bm.pickerToken}`;
       try {
         Bun.spawn(['open', pickerUrl], { stdout: 'ignore', stderr: 'ignore' });
       } catch {

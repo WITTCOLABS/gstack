@@ -13,6 +13,13 @@ import * as os from 'os';
 const GSTACK_DEV_DIR = path.join(os.homedir(), '.gstack-dev');
 const HEARTBEAT_PATH = path.join(GSTACK_DEV_DIR, 'e2e-live.json');
 
+/** Log non-fatal errors when GSTACK_DEBUG is set */
+function logNonFatal(context: string, err: unknown): void {
+  if (process.env.GSTACK_DEBUG) {
+    process.stderr.write(`[debug] ${context}: ${err instanceof Error ? err.message : String(err)}\n`);
+  }
+}
+
 /** Sanitize test name for use as filename: strip leading slashes, replace / with - */
 export function sanitizeTestName(name: string): string {
   return name.replace(/^\/+/, '').replace(/\//g, '-');
@@ -137,7 +144,7 @@ export async function runSkillTest(options: {
     try {
       runDir = path.join(GSTACK_DEV_DIR, 'e2e-runs', runId);
       fs.mkdirSync(runDir, { recursive: true });
-    } catch { /* non-fatal */ }
+    } catch (err) { logNonFatal('mkdirSync runDir', err); }
   }
 
   // Spawn claude -p with streaming NDJSON output. Prompt piped via stdin to
@@ -207,7 +214,7 @@ export async function runSkillTest(options: {
 
                 // Persist progress.log
                 if (runDir) {
-                  try { fs.appendFileSync(path.join(runDir, 'progress.log'), progressLine); } catch { /* non-fatal */ }
+                  try { fs.appendFileSync(path.join(runDir, 'progress.log'), progressLine); } catch (err) { logNonFatal('non-fatal I/O', err); }
                 }
 
                 // Write heartbeat (atomic)
@@ -226,7 +233,7 @@ export async function runSkillTest(options: {
                       lastToolAt: new Date().toISOString(),
                       elapsedSec: elapsed,
                     }, null, 2) + '\n');
-                  } catch { /* non-fatal */ }
+                  } catch (err) { logNonFatal('non-fatal I/O', err); }
                 }
               }
             }
@@ -235,7 +242,7 @@ export async function runSkillTest(options: {
 
         // Append raw NDJSON line to per-test transcript file
         if (runDir && safeName) {
-          try { fs.appendFileSync(path.join(runDir, `${safeName}.ndjson`), line + '\n'); } catch { /* non-fatal */ }
+          try { fs.appendFileSync(path.join(runDir, `${safeName}.ndjson`), line + '\n'); } catch (err) { logNonFatal('non-fatal I/O', err); }
         }
       }
     }
@@ -250,7 +257,7 @@ export async function runSkillTest(options: {
   const exitCode = await proc.exited;
   clearTimeout(timeoutId);
 
-  try { fs.unlinkSync(promptFile); } catch { /* non-fatal */ }
+  try { fs.unlinkSync(promptFile); } catch (err) { logNonFatal('non-fatal I/O', err); }
 
   if (timedOut) {
     exitReason = 'timeout';
@@ -310,7 +317,7 @@ export async function runSkillTest(options: {
           result: resultLine ? { type: resultLine.type, subtype: resultLine.subtype, result: resultLine.result?.slice?.(0, 500) } : null,
         }, null, 2),
       );
-    } catch { /* non-fatal */ }
+    } catch (err) { logNonFatal('non-fatal I/O', err); }
   }
 
   // Cost from result line (exact) or estimate from chars

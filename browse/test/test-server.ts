@@ -26,9 +26,16 @@ export function startTestServer(port: number = 0): { server: ReturnType<typeof B
 
       let filePath = url.pathname === '/' ? '/basic.html' : url.pathname;
 
-      // Remove leading slash
+      // Remove leading slash and prevent path traversal
       filePath = filePath.replace(/^\//, '');
-      const fullPath = path.join(FIXTURES_DIR, filePath);
+      const normalized = path.normalize(filePath);
+      if (normalized.startsWith('..') || path.isAbsolute(normalized)) {
+        return new Response('Forbidden', { status: 403 });
+      }
+      const fullPath = path.join(FIXTURES_DIR, normalized);
+      if (!fullPath.startsWith(FIXTURES_DIR)) {
+        return new Response('Forbidden', { status: 403 });
+      }
 
       if (!fs.existsSync(fullPath)) {
         return new Response('Not Found', { status: 404 });

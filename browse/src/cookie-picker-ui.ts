@@ -7,7 +7,7 @@
  * No cookie values exposed anywhere.
  */
 
-export function getCookiePickerHTML(serverPort: number): string {
+export function getCookiePickerHTML(serverPort: number, pickerToken?: string): string {
   const baseUrl = `http://127.0.0.1:${serverPort}`;
 
   return `<!DOCTYPE html>
@@ -290,6 +290,7 @@ export function getCookiePickerHTML(serverPort: number): string {
 <script>
 (function() {
   const BASE = '${baseUrl}';
+  const PICKER_TOKEN = '${pickerToken || ''}';
   let activeBrowser = null;
   let allDomains = [];
   let importedSet = {};  // domain → count
@@ -328,6 +329,8 @@ export function getCookiePickerHTML(serverPort: number): string {
 
   // ─── API ────────────────────────────────
   async function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ 'X-Picker-Token': PICKER_TOKEN }, opts.headers || {});
     const res = await fetch(BASE + '/cookie-picker' + path, opts);
     const data = await res.json();
     if (!res.ok) {

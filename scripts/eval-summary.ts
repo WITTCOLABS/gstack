@@ -8,6 +8,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
+import { isValidEvalResult } from '../test/helpers/eval-store';
 import type { EvalResult } from '../test/helpers/eval-store';
 
 const EVAL_DIR = path.join(os.homedir(), '.gstack-dev', 'evals');
@@ -29,7 +30,9 @@ if (files.length === 0) {
 const results: EvalResult[] = [];
 for (const file of files) {
   try {
-    results.push(JSON.parse(fs.readFileSync(path.join(EVAL_DIR, file), 'utf-8')));
+    const data = JSON.parse(fs.readFileSync(path.join(EVAL_DIR, file), 'utf-8'));
+    if (!isValidEvalResult(data)) continue;
+    results.push(data);
   } catch { continue; }
 }
 

@@ -31,6 +31,7 @@ ensureStateDir(config);
 
 // ─── Auth ───────────────────────────────────────────────────────
 const AUTH_TOKEN = crypto.randomUUID();
+const COOKIE_PICKER_TOKEN = crypto.randomUUID();
 const BROWSE_PORT = parseInt(process.env.BROWSE_PORT || '0', 10);
 const IDLE_TIMEOUT_MS = parseInt(process.env.BROWSE_IDLE_TIMEOUT || '1800000', 10); // 30 min
 
@@ -303,9 +304,16 @@ async function start() {
 
       const url = new URL(req.url);
 
-      // Cookie picker routes — no auth required (localhost-only)
+      // Cookie picker routes — require picker token or bearer auth
       if (url.pathname.startsWith('/cookie-picker')) {
-        return handleCookiePickerRoute(url, req, browserManager);
+        const pickerToken = url.searchParams.get('token') || req.headers.get('x-picker-token');
+        if (!validateAuth(req) && pickerToken !== COOKIE_PICKER_TOKEN) {
+          return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+        return handleCookiePickerRoute(url, req, browserManager, COOKIE_PICKER_TOKEN);
       }
 
       // Health check — no auth required (now async)
@@ -344,6 +352,7 @@ async function start() {
     pid: process.pid,
     port,
     token: AUTH_TOKEN,
+    pickerToken: COOKIE_PICKER_TOKEN,
     startedAt: new Date().toISOString(),
     serverPath: path.resolve(import.meta.dir, 'server.ts'),
     binaryVersion: readVersionHash() || undefined,
@@ -353,6 +362,7 @@ async function start() {
   fs.renameSync(tmpFile, config.stateFile);
 
   browserManager.serverPort = port;
+  browserManager.pickerToken = COOKIE_PICKER_TOKEN;
   console.log(`[browse] Server running on http://127.0.0.1:${port} (PID: ${process.pid})`);
   console.log(`[browse] State file: ${config.stateFile}`);
   console.log(`[browse] Idle timeout: ${IDLE_TIMEOUT_MS / 1000}s`);

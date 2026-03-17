@@ -17,7 +17,7 @@
  * Later: "click @e3" → look up Locator → locator.click()
  */
 
-import type { Page, Locator } from 'playwright';
+import type { Page, Locator, AriaRole } from 'playwright';
 import type { BrowserManager, RefEntry } from './browser-manager';
 import * as Diff from 'diff';
 
@@ -86,13 +86,16 @@ export function parseSnapshotArgs(args: string[]): SnapshotOptions {
       const value = args[++i];
       if (!value) throw new Error(`Usage: snapshot ${flag.short} <value>`);
       if (flag.optionKey === 'depth') {
-        (opts as any)[flag.optionKey] = parseInt(value, 10);
-        if (isNaN(opts.depth!)) throw new Error('Usage: snapshot -d <number>');
+        const parsed = parseInt(value, 10);
+        if (isNaN(parsed)) throw new Error('Usage: snapshot -d <number>');
+        opts.depth = parsed;
       } else {
-        (opts as any)[flag.optionKey] = value;
+        // String-valued options: selector, outputPath
+        (opts as Record<string, unknown>)[flag.optionKey] = value;
       }
     } else {
-      (opts as any)[flag.optionKey] = true;
+      // Boolean options: interactive, compact, diff, annotate, cursorInteractive
+      (opts as Record<string, unknown>)[flag.optionKey] = true;
     }
   }
   return opts;
@@ -204,11 +207,11 @@ export async function handleSnapshot(
 
     let locator: Locator;
     if (opts.selector) {
-      locator = page.locator(opts.selector).getByRole(node.role as any, {
+      locator = page.locator(opts.selector).getByRole(node.role as AriaRole, {
         name: node.name || undefined,
       });
     } else {
-      locator = page.getByRole(node.role as any, {
+      locator = page.getByRole(node.role as AriaRole, {
         name: node.name || undefined,
       });
     }

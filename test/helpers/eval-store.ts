@@ -95,6 +95,17 @@ export interface ComparisonResult {
   tool_count_after: number;
 }
 
+// --- Schema validation ---
+
+/** Lightweight validation that an object has the required EvalResult shape */
+export function isValidEvalResult(data: unknown): data is EvalResult {
+  if (!data || typeof data !== 'object') return false;
+  const d = data as Record<string, unknown>;
+  return typeof d.schema_version === 'number'
+    && typeof d.tier === 'string'
+    && Array.isArray(d.tests);
+}
+
 // --- Shared helpers ---
 
 /**

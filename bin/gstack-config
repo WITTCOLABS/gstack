@@ -16,14 +16,24 @@ CONFIG_FILE="$STATE_DIR/config.yaml"
 case "${1:-}" in
   get)
     KEY="${2:?Usage: gstack-config get <key>}"
-    grep -E "^${KEY}:" "$CONFIG_FILE" 2>/dev/null | tail -1 | awk '{print $2}' | tr -d '[:space:]' || true
+    # Validate key: alphanumeric + underscores only
+    case "$KEY" in
+      *[!a-zA-Z0-9_]*) echo "ERROR: Key must be alphanumeric/underscore" >&2; exit 1 ;;
+    esac
+    awk -v key="$KEY" '$0 ~ "^"key":" { print $2 }' "$CONFIG_FILE" 2>/dev/null | tail -1 | tr -d '[:space:]' || true
     ;;
   set)
     KEY="${2:?Usage: gstack-config set <key> <value>}"
     VALUE="${3:?Usage: gstack-config set <key> <value>}"
+    # Validate key: alphanumeric + underscores only
+    case "$KEY" in
+      *[!a-zA-Z0-9_]*) echo "ERROR: Key must be alphanumeric/underscore" >&2; exit 1 ;;
+    esac
     mkdir -p "$STATE_DIR"
-    if grep -qE "^${KEY}:" "$CONFIG_FILE" 2>/dev/null; then
-      sed -i '' "s/^${KEY}:.*/${KEY}: ${VALUE}/" "$CONFIG_FILE"
+    if awk -v key="$KEY" '$0 ~ "^"key":"' "$CONFIG_FILE" 2>/dev/null | grep -q .; then
+      awk -v key="$KEY" -v val="$VALUE" \
+        '$0 ~ "^"key":" { print key": "val; next } { print }' \
+        "$CONFIG_FILE" > "$CONFIG_FILE.tmp" && mv "$CONFIG_FILE.tmp" "$CONFIG_FILE"
     else
       echo "${KEY}: ${VALUE}" >> "$CONFIG_FILE"
     fi

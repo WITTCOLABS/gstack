@@ -475,7 +475,7 @@ describeE2E('Review skill E2E', () => {
     reviewDir = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-e2e-review-'));
 
     // Pre-build a git repo with a vulnerable file on a feature branch (decision 5A)
-    const { spawnSync } = require('child_process');
+    // spawnSync imported at top of file
     const run = (cmd: string, args: string[]) =>
       spawnSync(cmd, args, { cwd: reviewDir, stdio: 'pipe', timeout: 5000 });
 
@@ -772,7 +772,7 @@ describeE2E('Plan CEO Review E2E', () => {
 
   beforeAll(() => {
     planDir = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-e2e-plan-ceo-'));
-    const { spawnSync } = require('child_process');
+    // spawnSync imported at top of file
     const run = (cmd: string, args: string[]) =>
       spawnSync(cmd, args, { cwd: planDir, stdio: 'pipe', timeout: 5000 });
 
@@ -859,7 +859,7 @@ describeE2E('Plan Eng Review E2E', () => {
 
   beforeAll(() => {
     planDir = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-e2e-plan-eng-'));
-    const { spawnSync } = require('child_process');
+    // spawnSync imported at top of file
     const run = (cmd: string, args: string[]) =>
       spawnSync(cmd, args, { cwd: planDir, stdio: 'pipe', timeout: 5000 });
 
@@ -953,7 +953,7 @@ describeE2E('Retro E2E', () => {
 
   beforeAll(() => {
     retroDir = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-e2e-retro-'));
-    const { spawnSync } = require('child_process');
+    // spawnSync imported at top of file
     const run = (cmd: string, args: string[]) =>
       spawnSync(cmd, args, { cwd: retroDir, stdio: 'pipe', timeout: 5000 });
 
@@ -1053,7 +1053,7 @@ describeE2E('QA-Only skill E2E', () => {
     );
 
     // Init git repo (qa-only checks for feature branch in diff-aware mode)
-    const { spawnSync } = require('child_process');
+    // spawnSync imported at top of file
     const run = (cmd: string, args: string[]) =>
       spawnSync(cmd, args, { cwd: qaOnlyDir, stdio: 'pipe', timeout: 5000 });
 
@@ -1153,7 +1153,7 @@ describeE2E('QA Fix Loop E2E', () => {
 `);
 
     // Init git repo with clean working tree
-    const { spawnSync } = require('child_process');
+    // spawnSync imported at top of file
     const run = (cmd: string, args: string[]) =>
       spawnSync(cmd, args, { cwd: qaFixDir, stdio: 'pipe', timeout: 5000 });
 
@@ -1240,7 +1240,7 @@ describeE2E('Plan-Eng-Review Test-Plan Artifact E2E', () => {
 
   beforeAll(() => {
     planDir = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-e2e-plan-artifact-'));
-    const { spawnSync } = require('child_process');
+    // spawnSync imported at top of file
     const run = (cmd: string, args: string[]) =>
       spawnSync(cmd, args, { cwd: planDir, stdio: 'pipe', timeout: 5000 });
 

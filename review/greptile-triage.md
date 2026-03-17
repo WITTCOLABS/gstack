@@ -16,13 +16,18 @@ PR_NUMBER=$(gh pr view --json number --jq '.number' 2>/dev/null)
 **If either fails or is empty:** Skip Greptile triage silently. This integration is additive — the workflow works without it.
 
 ```bash
+# Create unique temp directory for this triage session
+GREPTILE_TMP=$(mktemp -d "${TMPDIR:-/tmp}/greptile-triage.XXXXXX")
+
 # Fetch line-level review comments AND top-level PR comments in parallel
 gh api repos/$REPO/pulls/$PR_NUMBER/comments \
-  --jq '.[] | select(.user.login == "greptile-apps[bot]") | select(.position != null) | {id: .id, path: .path, line: .line, body: .body, html_url: .html_url, source: "line-level"}' > /tmp/greptile_line.json &
+  --jq '.[] | select(.user.login == "greptile-apps[bot]") | select(.position != null) | {id: .id, path: .path, line: .line, body: .body, html_url: .html_url, source: "line-level"}' > "$GREPTILE_TMP/line.json" &
 gh api repos/$REPO/issues/$PR_NUMBER/comments \
-  --jq '.[] | select(.user.login == "greptile-apps[bot]") | {id: .id, body: .body, html_url: .html_url, source: "top-level"}' > /tmp/greptile_top.json &
+  --jq '.[] | select(.user.login == "greptile-apps[bot]") | {id: .id, body: .body, html_url: .html_url, source: "top-level"}' > "$GREPTILE_TMP/top.json" &
 wait
 ```
+
+Remember the `$GREPTILE_TMP` path for subsequent steps. Clean up with `rm -rf "$GREPTILE_TMP"` when triage is complete.
 
 **If API errors or zero Greptile comments across both endpoints:** Skip silently.
 
