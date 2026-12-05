@@ -1,3 +1,5 @@
+**DO NOT OVERCOMPLICATE FOR NO REASON. Do a good job and it doesn't need another review.**
+
 # gstack development
 
 ## Commands
